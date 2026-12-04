@@ -3,6 +3,9 @@ Map PACBIO hifi long reads on a genome assembly with Minimap2 and call variants 
 
 TODO 
 
-- mettre la taille mini de 10kb sur roh-viz ou dans un autre fichier le but est d'avoir un fichier brut contenant tout les données qu'on peut ensuite filtrer ou non a notre bon vouloir
-- représenter les régions callable ou non sur le plot.
 - add SV (variant structuraux) (tools: svim, sniffles, cuteSV, deBreak ?)
+- genemap changer le repertoire de output
+- montrer le multimapping pour voir la diff avec le mapq
+- rajouter sur le fichier sample.tsv le fait de pouvoir mettre le nom de l'haplotype primaire pour evitez de lancer une espèce par espèces comme ça on peut lancer le jobs sur plusieur espèces en meme temps.
+- rectifié les paths et les fichiers temporaires (vraiment important certain font 60 gb mini) (.bam)
+- peut être commencer a effectué des tests pour savoir que chaque fichier est bien formaté etc

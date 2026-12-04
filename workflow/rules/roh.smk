@@ -1,10 +1,10 @@
-# rule roh:
+# rule roh_without_bcftools:
 #     """
 #     Détecte les ROH sur primary_haplotype à partir de la chute de densité des SNPs 0/1
 #     en vérifiant que la couverture mosdepth est suffisante.
 #     """
 #     input:
-#         vcf_clean_snp="{wdir}/{sample}/mpileup/{primary}_bcftools_clean_snp.vcf.gz",
+#         vcf="{wdir}/{sample}/mpileup/{primary}_bcftools.vcf.gz",
 #         mosdepth_bed="{wdir}/{sample}/mapping_QC/{primary}_mosdepth.regions.bed.gz",
 #         mosdepth_summary="{wdir}/{sample}/mapping_QC/{primary}_mosdepth.mosdepth.summary.txt"
 #     output:
@@ -25,7 +25,7 @@
 #         MEAN_DP=$(awk '$1=="total" {{print $4}}' {input.mosdepth_summary})
 
 #         # 1. Compter les SNPs 0/1 par fenêtre mosdepth
-#         bedtools intersect -a {input.mosdepth_bed} -b {input.vcf_clean_snp} -c | \
+#         bedtools intersect -a {input.mosdepth_bed} -b {input.vcf} -c | \
 #         awk 'BEGIN{{OFS="\\t"}} {{len=$3-$2; rate=(len>0 ? $5/len : 0); print $1,$2,$3,$4,$5,rate}}' > {output.win_stats}
 
 #         # 2. Garder les fenêtres diploïdes (0.6x <= DP <= 1.8x) à faible hétérozygotie et fusionner
@@ -50,8 +50,8 @@ rule bcftools_roh_pass:
     params:
         AFdflt=config["AFdefault"],
         G=config["G"],
-        min_chr_len=5000000,  
-        min_qual=30
+        min_chr_len=config["min_chr_len"],  
+        min_qual=config["min_roh_qual"]
     conda:
         "../envs/bcftools.yaml"
     log:
@@ -85,7 +85,8 @@ rule bcftools_roh_viz:
     output:
         html="{wdir}/{sample}/roh/{primary}_roh_viz.html"
     params:
-        min_chr_len=5000000
+        min_chr_len=config["min_chr_len"],
+        min_len=config["min_roh_len"]
     conda:
         "../envs/bcftools.yaml"
     log:
@@ -95,12 +96,29 @@ rule bcftools_roh_viz:
         (
         CHROMS=$(awk -v min={params.min_chr_len} '$2 >= min {{print $1}}' {input.fai} | paste -sd, -)
 
-        roh-viz -i {input.roh_full} -v {input.vcf_pass} -r "$CHROMS" -o {output.html}
+        roh-viz -i {input.roh_full} -l {params.min_len} -v {input.vcf_pass} -r "$CHROMS" -o {output.html}
         ) 2> {log}
         """
 
+rule plot_roh:
+    input:
+        roh="{wdir}/{sample}/roh/{primary}_bcftools_roh_full.txt.gz",
+        vcf="{wdir}/{sample}/mpileup/{primary}_bcftools_allsites_PASS.vcf.gz"
+    output:
+        roh_plot="{wdir}/{sample}/roh/{primary}_roh_plot.html"
+    params:
+        min_contig_len=config["min_contig_len"],
+        window_size=config["window_size"],
+        min_roh_len=config["min_roh_len"],
+        min_roh_qual=config["min_roh_qual"]
+    conda:
+        "../envs/roh_plot.yaml"
+    log:
+        "{wdir}/{sample}/logs/{primary}_plot_roh.log"
+    script:
+        "../scripts/roh_viz_bcftools.py"
 
-# rule roh_viz:
+# rule roh_viz_without_bcftools:
 #     """
 #     Visualise la densité de SNPs hétérozygotes, la profondeur et les blocs ROH en HTML interactif.
 #     """
@@ -108,7 +126,7 @@ rule bcftools_roh_viz:
 #         win_stats="{wdir}/{sample}/roh/{primary}_het_windows.tsv",
 #         roh="{wdir}/{sample}/roh/{primary}_roh_results.bed"
 #     output:
-#         roh_plot="{wdir}/{sample}/roh/{primary}_roh_plot.html"
+#         roh_plot="{wdir}/{sample}/roh/{primary}_roh_plot_without_bcftools.html"
 #     params:
 #         min_contig_len=config["min_contig_len"]
 #     conda:
@@ -117,3 +135,21 @@ rule bcftools_roh_viz:
 #         "{wdir}/{sample}/logs/{primary}_roh_viz.log"
 #     script:
 #         "../scripts/roh_viz.py"
+
+
+rule roh_summary_plots:
+    input:
+        roh_bed="{wdir}/{sample}/roh/{primary}_bcftools_roh.bed",
+        poly_win="{wdir}/{sample}/polymorphism/{primary}_polymorphism_100kb.tsv",
+        fai="{wdir}/genome/{primary}.fasta.fai"
+    output:
+        manhattan_roh="{wdir}/{sample}/roh/{primary}_roh_over_snp_density.html",
+        hist_roh="{wdir}/{sample}/roh/{primary}_roh_length_distribution.html"
+    params:
+        min_chr_len=config["min_chr_len"]
+    conda:
+        "../envs/analysis_viz.yaml"
+    log:
+        "{wdir}/{sample}/logs/{primary}_roh_summary_plots.log"
+    script:
+        "../scripts/roh_plots.py"

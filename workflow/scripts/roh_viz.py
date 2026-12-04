@@ -5,7 +5,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-# Rediriger stderr vers le log Snakemake si défini
+# Redirect stderr to the Snakemake log if defined
 if snakemake.log:
     sys.stderr = open(snakemake.log[0], "w")
 
@@ -25,7 +25,7 @@ try:
     else:
         roh_df = pd.DataFrame(columns=["chrom", "start", "end", "length"])
 
-    # Sélection des principaux contigs (plafonné aux 25 plus grands pour éviter de saturer Plotly)
+    # Select major contigs (capped at the 25 largest to avoid overwhelming Plotly)
     chrom_sizes = df.groupby("chrom")["end"].max().sort_values(ascending=False)
     main_chroms = chrom_sizes[chrom_sizes >= snakemake.params.min_contig_len].head(25).index.tolist()
     if not main_chroms:
@@ -34,27 +34,27 @@ try:
     df = df[df["chrom"].isin(main_chroms)]
 
     n_rows = max(1, len(main_chroms))
-    # Sécurité Plotly : vertical_spacing doit être strictement < 1 / (n_rows - 1)
+    # Plotly safeguard: vertical_spacing must be strictly < 1 / (n_rows - 1)
     v_space = min(0.03, 0.5 / max(1, n_rows - 1)) if n_rows > 1 else 0.02
 
     fig = make_subplots(
         rows=n_rows,
         cols=1,
-        subplot_titles=main_chroms if main_chroms else ["Aucune donnée"],
+        subplot_titles=main_chroms if main_chroms else ["No data"],
         vertical_spacing=v_space,
         specs=[[{"secondary_y": True}] for _ in range(n_rows)]
     )
 
     for idx, chrom in enumerate(main_chroms, start=1):
-        sub = df[df["chrom"] == chrom]
-        mid_pos = (sub["start"] + sub["end"]) / 2
+        sub_df = df[df["chrom"] == chrom]
+        mid_pos = (sub_df["start"] + sub_df["end"]) / 2
 
         fig.add_trace(
             go.Scatter(
                 x=mid_pos,
-                y=sub["het_rate"] * 1000,
+                y=sub_df["het_rate"] * 1000,
                 mode="lines",
-                name="SNPs 0/1 / kb",
+                name="0/1 SNPs / kb",
                 line=dict(width=1.2, color="#1f77b4"),
                 showlegend=(idx == 1)
             ),
@@ -64,19 +64,19 @@ try:
         fig.add_trace(
             go.Scatter(
                 x=mid_pos,
-                y=sub["dp"],
+                y=sub_df["dp"],
                 mode="lines",
-                name="Profondeur (DP)",
+                name="Depth (DP)",
                 line=dict(width=0.8, color="rgba(120,120,120,0.45)"),
                 showlegend=(idx == 1)
             ),
             row=idx, col=1, secondary_y=True
         )
 
-        for _, r in roh_df[roh_df["chrom"] == chrom].iterrows():
+        for _, row in roh_df[roh_df["chrom"] == chrom].iterrows():
             fig.add_vrect(
-                x0=r["start"],
-                x1=r["end"],
+                x0=row["start"],
+                x1=row["end"],
                 fillcolor="red",
                 opacity=0.25,
                 line_width=0,
@@ -88,7 +88,7 @@ try:
 
     fig.update_layout(
         height=240 * n_rows,
-        title=f"Hétérozygotie (SNPs/kb), Couverture et ROH — {snakemake.wildcards.sample} ({snakemake.wildcards.primary})",
+        title=f"Heterozygosity (SNPs/kb), Coverage, and ROH — {snakemake.wildcards.sample} ({snakemake.wildcards.primary})",
         template="plotly_white"
     )
 

@@ -1,29 +1,41 @@
-rule mosdepth_summary:
+rule genmap_index:
     input:
-        bam="{wdir}/{sample}/bam/{genome}_minimap2_sorted.bam",
-        bai="{wdir}/{sample}/bam/{genome}_minimap2_sorted.bam.bai"
+        ref="{wdir}/genome/{genome}.fasta"
     output:
-        dist="{wdir}/{sample}/mapping_QC/{genome}_mosdepth.mosdepth.global.dist.txt",
-        summary="{wdir}/{sample}/mapping_QC/{genome}_mosdepth.mosdepth.summary.txt",
-        coverage_windows="{wdir}/{sample}/mapping_QC/{genome}_mosdepth.regions.bed.gz",
-        coverage_windows_idx="{wdir}/{sample}/mapping_QC/{genome}_mosdepth.regions.bed.gz.csi"
+        idx_dir=directory("{wdir}/genome/{genome}_genmap_index")
     conda:
-        "../envs/mosdepth.yaml"
-    threads: 8
+        "../envs/genmap.yaml"
     log:
-        "{wdir}/{sample}/logs/{genome}_mosdepth.log"
-    benchmark:
-        "{wdir}/{sample}/benchmarks/{genome}_mosdepth_summary.tsv"
-    params:
-        mosdepth_windows_size=config.get("mosdepth_windows_size", 10000),
-        prefix="{wdir}/{sample}/mapping_QC/{genome}_mosdepth",
-        minMQ=config["minMQ"]
+        "{wdir}/logs/{genome}_genmap_index.log"
     shell:
         """
-        mosdepth --no-per-base \
-            -t {threads} \
-            -Q {params.minMQ} \
-            --by {params.mosdepth_windows_size} \
-            {params.prefix} \
-            {input.bam} 2> {log}
+        genmap index -F {input.ref} -I {output.idx_dir} &> {log}
+        """
+
+rule genmap_map:
+    input:
+        ref="{wdir}/genome/{genome}.fasta",
+        idx_dir="{wdir}/genome/{genome}_genmap_index"
+    output:
+        bedgraph=temp("{wdir}/genome/{genome}_genmap_tmp/{genome}.genmap.bedgraph"),
+        bed="{wdir}/genome/{genome}_genmap_mappability.bed"
+    params:
+        k=config.get("genmap_k", 100),
+        e=config.get("genmap_e", 2),
+        out_dir="{wdir}/genome/{genome}_genmap_tmp"
+    threads: 10
+    conda:
+        "../envs/genmap.yaml"
+    log:
+        "{wdir}/logs/{genome}_genmap_map.log"
+    shell:
+        """
+        (
+        mkdir -p {params.out_dir}
+        genmap map -K {params.k} -E {params.e} \
+            -I {input.idx_dir} \
+            -O {params.out_dir} \
+            -bg -T {threads}
+        awk 'BEGIN{{OFS="\\t"}} {{print $1, $2, $3, $4}}' {output.bedgraph} > {output.bed}
+        ) &> {log}
         """

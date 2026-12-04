@@ -1,0 +1,12 @@
+name: roh_plot
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python>=3.10,<3.13
+  - pandas
+  - numpy
+  - plotly
+  - bcftools
+  - bedtools

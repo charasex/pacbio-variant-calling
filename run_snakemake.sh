@@ -2,7 +2,7 @@
 #
 #SBATCH --mail-user=ishaac.chninak@inrae.fr
 #SBATCH --mail-type=all
-#SBATCH --cpus-per-task=10
+#SBATCH --cpus-per-task=16
 #SBATCH --mem=20GB
 #SBATCH --account=ichninak
 #SBATCH --time=20:00:00

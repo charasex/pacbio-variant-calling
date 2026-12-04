@@ -8,7 +8,7 @@ minimap_ax: "map-hifi"
 seed: 42
 
 # QC and Mosdepth parameters
-mosdepth_windows_size: 10000
+mosdepth_windows_size: 100000
 
 # setting for bcftools mpileup
 minMQ: 2 # Minimum mapping quality for an alignment to be used [0]
@@ -18,12 +18,30 @@ DP: 10 # Minimum read depth for a variant to be considered
 # for different tools of assembly choose the correct one
 configTools: "pacbio-ccs-1.20" # use "illumina" if its illumina, or "ultima", or "ont-sup"
 
+# mosdepth
+minMapQ: 0
+
 # for ROH detection
 AFdefault: 0.4 # Default allele frequency for ROH detection
 G: 30 # Minimum number of consecutive homozygous SNPs to call a ROH
 max_het_rate: 0.0001 # max 1 SNP / 10kb
 merge_dist: 20000 # Fusionne deux blocs ROH séparés de moins de 20 kb
 min_roh_len: 100000 # Taille minimale d'une ROH conservée (100 kb)
+min_roh_qual: 30 # Qualité minimale d'une ROH conservée (30)
 
 # for roh_viz 
-min_contig_len: 1000000 # N'affiche que les contigs >= 1 Mb pour garder un graphique lisible
+min_contig_len: 5000000 # N'affiche que les contigs >= 1 Mb pour garder un graphique lisible
+
+
+# windows genomic
+window_size: 100000
+mosdepth_windows_size: 100000
+
+# Filter of depth and size of the chromosomes 
+min_dp: 5
+max_dp: 100
+min_chr_len: 5000000
+
+# Parameter Genmap (k-mers)
+genmap_k: 100
+genmap_e: 2

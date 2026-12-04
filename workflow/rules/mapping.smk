@@ -1,5 +1,5 @@
 rule minimap2:
-    # Alignement des reads 
+    # Alignment of reads 
     input:
         fastq=lambda wildcards: samples.loc[wildcards.sample, "fastq"],
         ref="{wdir}/genome/{genome}.fasta",
@@ -22,7 +22,7 @@ rule minimap2:
         --seed {params.seed} --eqx \
         -t {threads} \
         -R "@RG\\tID:{wildcards.sample}\\tSM:{wildcards.sample}" \
-        --sam-hit-only {input.ref} {input.fastq} > {output.sam} 2> {log}
+        {input.ref} {input.fastq} > {output.sam} 2> {log}
         """
 
 rule samtools_view:
@@ -66,6 +66,3 @@ rule samtools_index:
     shell:
         "samtools index {input} 2> {log}"
 
-#
-# Alignment-level QC (samtools_stats, samtools_coverage) lives in
-# rules/mapping_qc.smk, because it also applies to user-supplied BAM files.

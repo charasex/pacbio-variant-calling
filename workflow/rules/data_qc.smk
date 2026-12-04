@@ -2,15 +2,15 @@ rule nanoplot:
     input:
         fastq=lambda wildcards: samples.loc[wildcards.sample, "fastq"]
     output:
-        "{wdir}/{sample}/nanoplot/{sample}_NanoStats.txt",
-        "{wdir}/{sample}/nanoplot/{sample}_LengthvsQualityScatterPlot_dot.html",
-        "{wdir}/{sample}/nanoplot/{sample}_LengthvsQualityScatterPlot_kde.html",
+        temp("{wdir}/{sample}/nanoplot/{sample}_NanoStats.txt"),
+        temp("{wdir}/{sample}/nanoplot/{sample}_LengthvsQualityScatterPlot_dot.html"),
+        temp("{wdir}/{sample}/nanoplot/{sample}_LengthvsQualityScatterPlot_kde.html"),
         "{wdir}/{sample}/nanoplot/{sample}_NanoPlot-report.html",
-        "{wdir}/{sample}/nanoplot/{sample}_Non_weightedHistogramReadlength.html",
-        "{wdir}/{sample}/nanoplot/{sample}_Non_weightedLogTransformed_HistogramReadlength.html",
-        "{wdir}/{sample}/nanoplot/{sample}_WeightedHistogramReadlength.html",
-        "{wdir}/{sample}/nanoplot/{sample}_WeightedLogTransformed_HistogramReadlength.html",
-        "{wdir}/{sample}/nanoplot/{sample}_Yield_By_Length.html"
+        temp("{wdir}/{sample}/nanoplot/{sample}_Non_weightedHistogramReadlength.html"),
+        temp("{wdir}/{sample}/nanoplot/{sample}_Non_weightedLogTransformed_HistogramReadlength.html"),
+        temp("{wdir}/{sample}/nanoplot/{sample}_WeightedHistogramReadlength.html"),
+        temp("{wdir}/{sample}/nanoplot/{sample}_WeightedLogTransformed_HistogramReadlength.html"),
+        temp("{wdir}/{sample}/nanoplot/{sample}_Yield_By_Length.html")
     threads: 8
     conda:
         "../envs/nanoplot.yaml"
