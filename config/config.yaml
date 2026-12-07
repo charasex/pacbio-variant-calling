@@ -8,7 +8,7 @@ minimap_ax: "map-hifi"
 seed: 42
 
 # QC and Mosdepth parameters
-mosdepth_windows_size: 100000
+mosdepth_windows_size: 1000
 
 # setting for bcftools mpileup
 minMQ: 2 # Minimum mapping quality for an alignment to be used [0]
@@ -35,7 +35,6 @@ min_contig_len: 5000000 # N'affiche que les contigs >= 1 Mb pour garder un graph
 
 # windows genomic
 window_size: 100000
-mosdepth_windows_size: 100000
 
 # Filter of depth and size of the chromosomes 
 min_dp: 5

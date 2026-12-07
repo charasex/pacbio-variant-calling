@@ -103,12 +103,11 @@ rule bcftools_roh_viz:
 rule plot_roh:
     input:
         roh="{wdir}/{sample}/roh/{primary}_bcftools_roh_full.txt.gz",
-        vcf="{wdir}/{sample}/mpileup/{primary}_bcftools_allsites_PASS.vcf.gz"
+        mosdepth_bed="{wdir}/{sample}/mapping_QC/{primary}_mosdepth.regions.bed.gz"
     output:
         roh_plot="{wdir}/{sample}/roh/{primary}_roh_plot.html"
     params:
         min_contig_len=config["min_contig_len"],
-        window_size=config["window_size"],
         min_roh_len=config["min_roh_len"],
         min_roh_qual=config["min_roh_qual"]
     conda:
