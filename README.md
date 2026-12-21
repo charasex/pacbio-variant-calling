@@ -62,7 +62,7 @@ HiFi reads (.fastq.gz)
 
 - Linux (tested on a **SLURM** cluster)
 - [Conda](https://docs.conda.io/) or [Mamba](https://mamba.readthedocs.io/)
-- [Snakemake](https://snakemake.readthedocs.io/) **≥ 8** (the pipeline relies on `--use-conda` and the `script:` directive)
+- [Snakemake](https://snakemake.readthedocs.io/) **≥ 9.27.1** (the pipeline relies on `--use-conda` and the `script:` directive)
 - `git`
 
 All bioinformatics tools (minimap2, samtools, bcftools, mosdepth, GenMap, NanoPlot, bedtools, Python/plotly/pysam, …) are installed **automatically** by Snakemake into dedicated conda environments (`workflow/envs/*.yaml`) on first run. Nothing else needs to be installed by hand.
