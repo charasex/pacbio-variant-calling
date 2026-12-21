@@ -75,7 +75,7 @@ git clone https://github.com/charasex/pacbio-variant-calling.git
 cd pacbio-variant-calling
 
 # 2. Create an environment containing Snakemake
-mamba create -n snakemake -c conda-forge -c bioconda snakemake pandas
+conda env create -f snakemake.yaml
 conda activate snakemake
 
 # 3. Check the installation
